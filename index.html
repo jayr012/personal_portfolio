@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jay-r W. Hernane — Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  /* ── THEME VARIABLES ── */
+  :root {
+    --c1: #faf8f4;
+    --c2: #ede9de;
+    --c3: #d8d4c8;
+    --c4: #c4bfb0;
+    --ink: #0f0e0d;
+    --accent: #2d5016;
+    --gold: #c8a951;
+    --muted: #7a7670;
+    --line: #d8d4c8;
+    --card: #ffffff;
+    --nav-bg: rgba(250,248,244,0.92);
+  }
+
+  [data-theme="dark"] {
+    --c1: #1a1917;
+    --c2: #222120;
+    --c3: #2c2b29;
+    --c4: #363532;
+    --ink: #f0ede8;
+    --accent: #6aaa2a;
+    --gold: #d4a843;
+    --muted: #9c9791;
+    --line: #3a3834;
+    --card: #242321;
+    --nav-bg: rgba(26,25,23,0.92);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--c1);
+    color: var(--ink);
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR — reduced blur ── */
+  .cursor-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 99999;
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+  }
+  .cursor-outline {
+    width: 32px;
+    height: 32px;
+    /* Reduced blur from 6px → 2px, reduced opacity on bg */
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    position: fixed;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    z-index: 99998;
+    transition: width 0.22s ease, height 0.22s ease, border-color 0.2s ease;
+    mix-blend-mode: difference;
+  }
+
+  body.cursor-hover .cursor-outline {
+    width: 50px;
+    height: 50px;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  body.cursor-hover .cursor-dot {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.5;
+  }
+
+  input, textarea, select { cursor: text; }
+  a, button { cursor: none; }
+
+  .font-serif { font-family: 'DM Serif Display', Georgia, serif; }
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle {
+    width: 44px; height: 24px;
+    border-radius: 99px;
+    background: var(--line);
+    border: 1.5px solid var(--line);
+    position: relative;
+    cursor: none;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform 0.3s;
+  }
+  [data-theme="dark"] .theme-toggle::after { transform: translateX(20px); }
+  .theme-toggle-wrap { display: flex; align-items: center; gap: 6px; }
+  .theme-icon { font-size: 13px; }
+
+  /* ── SKILL BARS ── */
+  .skill-fill { transition: width 1s ease; }
+
+  /* ── FADE IN ── */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+
+  /* ── PHOTO FRAME ── */
+  .photo-frame::before {
+    content: '';
+    position: absolute;
+    inset: -14px -14px 14px 14px;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    z-index: 0;
+  }
+
+  /* ── TIMELINE ── */
+  .tl-dot::before {
+    content: '';
+    position: absolute;
+    left: -2.25rem; top: 8px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--c1);
+    border: 2px solid var(--accent);
+    transform: translateX(-1px);
+  }
+
+  /* ── CARDS ── */
+  .cert-card { transition: transform 0.25s, box-shadow 0.25s; }
+  .cert-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.13); }
+  .proj-card { transition: transform 0.25s, box-shadow 0.25s; }
+  .proj-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+
+  /* ── PROJECT IFRAME PREVIEW ── */
+  .proj-preview {
+    width: 100%; height: 144px;
+    overflow: hidden;
+    position: relative;
+    background: var(--c2);
+  }
+  .proj-preview iframe {
+    width: 200%; height: 200%;
+    transform: scale(0.5);
+    transform-origin: top left;
+    border: none;
+    pointer-events: none;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .proj-preview-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, var(--c1) 100%);
+    z-index: 2;
+  }
+  .proj-thumb-fallback {
+    width: 100%; height: 144px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s;
+  }
+  .proj-card:hover .proj-thumb-fallback { transform: scale(1.05); }
+
+  /* ── MODAL ── */
+  #cert-modal {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 9999;
+    background: rgba(15,14,13,0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  #cert-modal.open { display: flex; }
+  .lb-cert-paper { position: relative; overflow: hidden; }
+  .lb-cert-paper::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1a5ca8, #00bceb);
+  }
+
+  /* ── NAV ── */
+  nav { background: var(--nav-bg); border-bottom: 1px solid var(--line); transition: background 0.35s; }
+  .nav-link { color: var(--muted); transition: color 0.2s; }
+  .nav-link:hover, .nav-link.active { color: var(--ink); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--c1); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+
+  /* ── CTA HOVER ── */
+  .cta-link { border: 1px solid var(--line); color: var(--ink); transition: all 0.2s; }
+  .cta-link:hover { background: var(--ink); color: var(--c1); border-color: var(--ink); }
+
+  /* ── BG PALETTE SECTIONS ── */
+  .bg-c1 { background: var(--c1); }
+  .bg-c2 { background: var(--c2); }
+  .bg-c3 { background: var(--c3); }
+  .bg-c4 { background: var(--c4); }
+  .bg-card-t { background: var(--card); }
+
+  /* ── BORDER COLOR ── */
+  .b-line { border-color: var(--line); }
+
+  /* ── Quick info card ── */
+  .info-card { background: var(--c2); border: 1px solid var(--line); border-radius: 4px; }
+  .info-row { border-bottom: 1px solid var(--line); }
+
+  /* ── Skill bar track ── */
+  .skill-track { background: var(--line); }
+
+  /* ════════════════════════════════
+     MOBILE ICON NAV (new design)
+     ════════════════════════════════ */
+
+  /* Hide the old fullscreen mobile menu */
+  #mobile-menu { display: none !important; }
+
+  /* Icon sidebar — hidden by default, shown when open */
+  #icon-nav {
+    display: none;
+    position: fixed;
+    top: 64px; /* below the navbar */
+    right: 0;
+    z-index: 9000;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    pointer-events: none;
+  }
+  #icon-nav.open {
+    display: flex;
+    pointer-events: all;
+  }
+
+  .icon-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Label that slides in from right */
+  .icon-nav-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--c1);
+    border: 1px solid var(--line);
+    border-right: none;
+    padding: 0 10px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  /* Icon button pill */
+  .icon-nav-btn {
+    width: 44px;
+    height: 44px;
+    background: var(--c1);
+    border: 1px solid var(--line);
+    border-right: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .icon-nav-btn.active-section,
+  .icon-nav-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Staggered slide-in animation for each item */
+  #icon-nav.open .icon-nav-item {
+    animation: slideInItem 0.25s ease forwards;
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  #icon-nav.open .icon-nav-item:nth-child(1) { animation-delay: 0.03s; }
+  #icon-nav.open .icon-nav-item:nth-child(2) { animation-delay: 0.07s; }
+  #icon-nav.open .icon-nav-item:nth-child(3) { animation-delay: 0.11s; }
+  #icon-nav.open .icon-nav-item:nth-child(4) { animation-delay: 0.15s; }
+  #icon-nav.open .icon-nav-item:nth-child(5) { animation-delay: 0.19s; }
+  #icon-nav.open .icon-nav-item:nth-child(6) { animation-delay: 0.23s; }
+  #icon-nav.open .icon-nav-item:nth-child(7) { animation-delay: 0.27s; }
+
+  @keyframes slideInItem {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Show label on hover */
+  .icon-nav-item:hover .icon-nav-label {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: none;
+  }
+
+  /* Bottom border on each row for separation */
+  .icon-nav-item:not(:last-child) .icon-nav-btn,
+  .icon-nav-item:not(:last-child) .icon-nav-label {
+    border-bottom: none;
+  }
+
+  /* First item: rounded top-left corners */
+  .icon-nav-item:first-child .icon-nav-btn {
+    border-top-left-radius: 6px;
+  }
+  .icon-nav-item:first-child .icon-nav-label {
+    border-top-left-radius: 6px;
+  }
+  /* Last item: rounded bottom-left corners + bottom border */
+  .icon-nav-item:last-child .icon-nav-btn {
+    border-bottom-left-radius: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .icon-nav-item:last-child .icon-nav-label {
+    border-bottom-left-radius: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .icon-nav-item:last-child .icon-nav-btn.active-section,
+  .icon-nav-item:last-child .icon-nav-btn:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  /* Backdrop scrim — tap outside to close */
+  #icon-nav-scrim {
+    display: none;
+    position: fixed;
+    inset: 64px 0 0 0;
+    z-index: 8999;
+  }
+  #icon-nav-scrim.open { display: block; }
+
+  @media (max-width: 640px) {
+    body { cursor: auto; }
+    .cursor-dot, .cursor-outline { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── CUSTOM CURSOR ELEMENTS ── -->
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-outline" id="cursor-outline"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-16 backdrop-blur-md">
+  <!-- Logo -->
+  <a href="#hero" class="font-serif text-xl tracking-tight flex-shrink-0" style="color:var(--ink)">
+    Personal <span style="color:var(--accent)">Portfolio</span>
+  </a>
+
+  <!-- Desktop center links -->
+  <ul class="hidden md:flex gap-7 list-none absolute left-1/2 -translate-x-1/2">
+    <li><a href="#hero"         class="nav-link active text-xs font-medium tracking-widest uppercase">Home</a></li>
+    <li><a href="#about"        class="nav-link text-xs font-medium tracking-widest uppercase">About</a></li>
+    <li><a href="#education"    class="nav-link text-xs font-medium tracking-widest uppercase">Education</a></li>
+    <li><a href="#certificates" class="nav-link text-xs font-medium tracking-widest uppercase">Certificates</a></li>
+    <li><a href="#projects"     class="nav-link text-xs font-medium tracking-widest uppercase">Projects</a></li>
+    <li><a href="#contact"      class="nav-link text-xs font-medium tracking-widest uppercase">Contact</a></li>
+  </ul>
+
+  <!-- Right: toggle + avatar (desktop) -->
+  <div class="hidden md:flex items-center gap-3 flex-shrink-0">
+    <span class="text-sm font-medium" style="color:var(--ink)">Personal Portfolio</span>
+    <div class="theme-toggle-wrap">
+      <span class="theme-icon">☀️</span>
+      <button class="theme-toggle" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark/light mode"></button>
+      <span class="theme-icon">🌙</span>
+    </div>
+    <div class="w-9 h-9 rounded-full overflow-hidden flex-shrink-0" style="border:2px solid var(--accent)">
+      <img src="https://plain-apac-prod-public.komododecks.com/202605/13/C7ihSsFAxaaivXKjw7BH/image.jpg"
+           alt="Jay-r W. Hernane" class="w-full h-full object-cover"
+           onerror="this.onerror=null;this.style.display='none';this.parentElement.innerHTML='<span style=\'display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;font-weight:700;color:white;background:var(--accent)\'>JH</span>'">
+    </div>
+  </div>
+
+  <!-- Mobile right: theme toggle + hamburger -->
+  <div class="md:hidden flex items-center gap-3">
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle" id="theme-btn-mobile" aria-label="Toggle dark mode"></button>
+    </div>
+    <!-- Hamburger — opens icon nav -->
+    <button id="hamburger" class="flex flex-col gap-1.5 bg-transparent border-none p-1" aria-label="Menu">
+      <span class="block w-6 h-0.5 rounded transition-all" style="background:var(--ink)"></span>
+      <span class="block w-6 h-0.5 rounded transition-all" style="background:var(--ink)"></span>
+      <span class="block w-6 h-0.5 rounded transition-all" style="background:var(--ink)"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── SCRIM (tap outside to close icon nav) ── -->
+<div id="icon-nav-scrim"></div>
+
+<!-- ── MOBILE ICON NAV ── -->
+<div id="icon-nav" role="navigation" aria-label="Mobile navigation">
+
+  <!-- Home -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">Home</span>
+    <a href="#hero" class="icon-nav-btn" aria-label="Home">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- About -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">About</span>
+    <a href="#about" class="icon-nav-btn" aria-label="About">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Education -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">Education</span>
+    <a href="#education" class="icon-nav-btn" aria-label="Education">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M22 10l-10-7L2 10l10 7 10-7z"/><path d="M6 12v5c0 2.21 2.69 4 6 4s6-1.79 6-4v-5"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Certificates -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">Certificates</span>
+    <a href="#certificates" class="icon-nav-btn" aria-label="Certificates">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="14" r="6"/><path d="M9 14l2 2 4-4"/>
+        <path d="M9.5 6.5L12 2l2.5 4.5"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Projects -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">Projects</span>
+    <a href="#projects" class="icon-nav-btn" aria-label="Projects">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Contact -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label">Contact</span>
+    <a href="#contact" class="icon-nav-btn" aria-label="Contact">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Dark mode toggle -->
+  <div class="icon-nav-item">
+    <span class="icon-nav-label" id="theme-label-icon">Dark Mode</span>
+    <button class="icon-nav-btn" id="theme-btn-icon" aria-label="Toggle theme">
+      <!-- Sun icon (shown in light mode) -->
+      <svg id="icon-sun" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <!-- Moon icon (shown in dark mode) -->
+      <svg id="icon-moon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+      </svg>
+    </button>
+  </div>
+
+</div>
+
+<!-- OLD MOBILE MENU (kept hidden, replaced by icon nav) -->
+<div id="mobile-menu"></div>
+
+<main class="pt-16">
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero" class="bg-c1" style="min-height:calc(100vh - 4rem); padding: 5rem 0;">
+  <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+    <div class="text-center md:text-left">
+      <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-5" style="color:var(--accent)">
+        <span class="block w-7 h-px" style="background:var(--accent)"></span>
+        BSIT Student · Colegio de Montalban
+      </div>
+      <h1 class="fade-in delay-1 font-serif leading-none tracking-tight mb-5" style="font-size:clamp(3rem,7vw,4.5rem);color:var(--ink)">
+        Jay-r W.<br><em class="italic" style="color:var(--accent)">Hernane</em>
+      </h1>
+      <p class="fade-in delay-2 text-lg font-light max-w-sm mx-auto md:mx-0 mb-8" style="color:var(--muted)">
+        Beginner web developer building meaningful digital experiences with HTML, CSS, and JavaScript.
+      </p>
+      <div class="fade-in delay-3 flex gap-3 justify-center md:justify-start flex-wrap">
+        <a href="#projects" class="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-medium tracking-wide rounded transition-colors"
+           style="background:var(--ink);color:var(--c1)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          View Projects
+        </a>
+        <a href="#contact" class="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-medium tracking-wide rounded transition-colors"
+           style="border:1px solid var(--line);color:var(--ink)">
+          Get in Touch
+        </a>
+      </div>
+    </div>
+
+    <div class="hidden md:flex justify-center items-center fade-in delay-2">
+      <div class="photo-frame relative w-72 h-[340px] lg:w-80 lg:h-[380px]">
+        <img src="https://plain-apac-prod-public.komododecks.com/202605/13/C7ihSsFAxaaivXKjw7BH/image.jpg"
+             alt="Jay-r W. Hernane"
+             class="relative z-10 w-full h-full object-cover rounded"
+             onerror="this.onerror=null;this.src='https://placehold.co/320x380/2d5016/ffffff?text=JH';">
+        <div class="absolute z-20 flex gap-px" style="bottom:-22px;left:-14px;right:14px;">
+          <div class="flex-1 text-center py-3" style="background:var(--card);border:1px solid var(--line)">
+            <strong class="block font-serif text-xl leading-none" style="color:var(--accent)">3</strong>
+            <span class="text-[10px] uppercase tracking-wide" style="color:var(--muted)">Certifications</span>
+          </div>
+          <div class="flex-1 text-center py-3" style="background:var(--card);border:1px solid var(--line)">
+            <strong class="block font-serif text-xl leading-none" style="color:var(--accent)">7+</strong>
+            <span class="text-[10px] uppercase tracking-wide" style="color:var(--muted)">Projects</span>
+          </div>
+          <div class="flex-1 text-center py-3" style="background:var(--card);border:1px solid var(--line)">
+            <strong class="block font-serif text-xl leading-none" style="color:var(--accent)">2025</strong>
+            <span class="text-[10px] uppercase tracking-wide" style="color:var(--muted)">Cisco NetAcad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr style="border-color:var(--line)">
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about" class="py-24 bg-c2">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-2" style="color:var(--accent)">
+      <span class="block w-6 h-px" style="background:var(--accent)"></span>About Me
+    </div>
+    <h2 class="fade-in font-serif text-4xl lg:text-5xl tracking-tight mb-12" style="color:var(--ink)">Who I Am</h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[5fr_3fr] gap-16 items-start">
+      <div class="fade-in">
+        <p class="text-lg font-light leading-relaxed mb-5" style="color:var(--muted)">Hi! I'm <strong style="color:var(--ink);font-weight:600">Jay-r Hernane</strong>, a second-year BSIT student at Colegio de Montalban passionate about technology and the craft of building things for the web.</p>
+        <p class="text-lg font-light leading-relaxed mb-5" style="color:var(--muted)">My journey in web development began with the basics — structuring content with <strong style="color:var(--ink);font-weight:600">HTML</strong>, styling it with <strong style="color:var(--ink);font-weight:600">CSS</strong>, and bringing it to life with <strong style="color:var(--ink);font-weight:600">JavaScript</strong>.</p>
+        <p class="text-lg font-light leading-relaxed mb-10" style="color:var(--muted)">I'm driven by a simple goal: to become an IT professional who builds efficient, user-friendly, and meaningful digital solutions.</p>
+
+        <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-6" style="color:var(--accent)">
+          <span class="block w-5 h-px" style="background:var(--accent)"></span>Technical Skills
+        </div>
+        <div class="flex flex-col gap-4">
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-medium" style="color:var(--ink)">HTML5</span>
+              <span class="text-xs" style="color:var(--muted)">85%</span>
+            </div>
+            <div class="h-0.5 rounded-full skill-track"><div class="skill-fill h-full rounded-full" style="width:85%;background:var(--accent)"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-medium" style="color:var(--ink)">CSS3 & Layouts</span>
+              <span class="text-xs" style="color:var(--muted)">78%</span>
+            </div>
+            <div class="h-0.5 rounded-full skill-track"><div class="skill-fill h-full rounded-full" style="width:78%;background:var(--accent)"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-medium" style="color:var(--ink)">JavaScript (ES6)</span>
+              <span class="text-xs" style="color:var(--muted)">65%</span>
+            </div>
+            <div class="h-0.5 rounded-full skill-track"><div class="skill-fill h-full rounded-full" style="width:65%;background:var(--accent)"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-medium" style="color:var(--ink)">jQuery</span>
+              <span class="text-xs" style="color:var(--muted)">55%</span>
+            </div>
+            <div class="h-0.5 rounded-full skill-track"><div class="skill-fill h-full rounded-full" style="width:55%;background:var(--accent)"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-medium" style="color:var(--ink)">PHP & MySQL (Basics)</span>
+              <span class="text-xs" style="color:var(--muted)">40%</span>
+            </div>
+            <div class="h-0.5 rounded-full skill-track"><div class="skill-fill h-full rounded-full" style="width:40%;background:var(--accent)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-in delay-2 lg:sticky lg:top-24 info-card p-7">
+        <h4 class="font-serif text-xl mb-5" style="color:var(--ink)">Quick Info</h4>
+        <div class="flex flex-col">
+          <div class="flex flex-col py-2.5 info-row">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">Full Name</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">Jay-r W. Hernane</span>
+          </div>
+          <div class="flex flex-col py-2.5 info-row">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">Course</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">BS Information Technology</span>
+          </div>
+          <div class="flex flex-col py-2.5 info-row">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">Year Level</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">2nd Year (BSIT 2B)</span>
+          </div>
+          <div class="flex flex-col py-2.5 info-row">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">School</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">Colegio de Montalban</span>
+          </div>
+          <div class="flex flex-col py-2.5 info-row">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">Email</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">jayrhernane012@gmail.com</span>
+          </div>
+          <div class="flex flex-col py-2.5">
+            <span class="text-[11px] uppercase tracking-widest" style="color:var(--muted)">Location</span>
+            <span class="font-medium mt-0.5 text-sm" style="color:var(--ink)">Philippines</span>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-5">
+          <a href="https://www.facebook.com/junuun.hernane" target="_blank"
+             class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-all"
+             style="border:1px solid var(--line);color:var(--muted)">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            Facebook
+          </a>
+          <a href="https://www.instagram.com/ig.jayrhernane?igsh=MWJlaW44cDh1cWFkNg==" target="_blank"
+             class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-all"
+             style="border:1px solid var(--line);color:var(--muted)">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+            Instagram
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr style="border-color:var(--line)">
+
+<!-- ══════════ EDUCATION ══════════ -->
+<section id="education" class="py-24 bg-c3">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-2" style="color:var(--accent)">
+      <span class="block w-6 h-px" style="background:var(--accent)"></span>Academic Background
+    </div>
+    <h2 class="fade-in font-serif text-4xl lg:text-5xl tracking-tight mb-12" style="color:var(--ink)">Education</h2>
+
+    <div class="relative pl-9 fade-in" style="border-left:1px solid var(--line)">
+      <div class="tl-dot relative mb-10">
+        <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">2024 – Present</div>
+        <div class="font-serif text-xl" style="color:var(--ink)">Colegio de Montalban</div>
+        <div class="text-sm mt-0.5" style="color:var(--muted)">Bachelor of Science in Information Technology (BSIT)</div>
+      </div>
+      <div class="tl-dot relative mb-10">
+        <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">2022 – 2024</div>
+        <div class="font-serif text-xl" style="color:var(--ink)">Southville 8b Senior High School</div>
+        <div class="text-sm mt-0.5" style="color:var(--muted)">TVL – Electronic Product Assembly and Servicing (EPAS)</div>
+      </div>
+      <div class="tl-dot relative mb-10">
+        <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">2017 – 2022</div>
+        <div class="font-serif text-xl" style="color:var(--ink)">Southville 8b National High School</div>
+        <div class="text-sm mt-0.5" style="color:var(--muted)">Junior High School</div>
+      </div>
+      <div class="tl-dot relative">
+        <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">2011 – 2017</div>
+        <div class="font-serif text-xl" style="color:var(--ink)">San Isidro Labrador Elementary School</div>
+        <div class="text-sm mt-0.5" style="color:var(--muted)">Elementary Education</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr style="border-color:var(--line)">
+
+<!-- ══════════ CERTIFICATES ══════════ -->
+<section id="certificates" class="py-24 bg-c4">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-2" style="color:var(--accent)">
+      <span class="block w-6 h-px" style="background:var(--accent)"></span>Credentials
+    </div>
+    <h2 class="fade-in font-serif text-4xl lg:text-5xl tracking-tight mb-12" style="color:var(--ink)">Certificates</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- HTML -->
+      <div class="cert-card fade-in rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--c2)">
+        <div class="relative px-6 pt-10 pb-7 text-center" style="background:linear-gradient(135deg,var(--c1),var(--c3))">
+          <div class="absolute top-3 right-0 text-white text-[10px] font-semibold tracking-widest uppercase px-3 py-1 rounded-l" style="background:var(--accent)">Cisco</div>
+          <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl mb-3" style="border:2px solid var(--gold);background:var(--card)">🌐</div>
+          <div class="font-serif text-lg" style="color:var(--ink)">HTML Essentials</div>
+          <div class="text-[11px] uppercase tracking-wide mt-0.5" style="color:var(--muted)">Cisco Networking Academy</div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="flex justify-between items-center mb-4 text-xs" style="color:var(--muted)">
+            <span>📅 13 Dec 2025</span>
+            <span class="font-semibold text-[11px]" style="color:var(--accent)">Completed ✓</span>
+          </div>
+          <p class="text-xs font-light leading-relaxed mb-3" style="color:var(--muted)">Covers fundamentals of structuring web content using HTML5 — elements, attributes, forms, tables, and semantic markup.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Semantic HTML</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Forms</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Tables</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Multimedia</span>
+          </div>
+          <button onclick="openModal('html')" class="mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 rounded text-sm font-medium transition-all"
+                  style="border:1px solid var(--line);color:var(--ink)">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            View Certificate
+          </button>
+        </div>
+      </div>
+
+      <!-- CSS -->
+      <div class="cert-card fade-in delay-1 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--c2)">
+        <div class="relative px-6 pt-10 pb-7 text-center" style="background:linear-gradient(135deg,var(--c1),var(--c3))">
+          <div class="absolute top-3 right-0 text-white text-[10px] font-semibold tracking-widest uppercase px-3 py-1 rounded-l" style="background:var(--accent)">Cisco</div>
+          <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl mb-3" style="border:2px solid var(--gold);background:var(--card)">🎨</div>
+          <div class="font-serif text-lg" style="color:var(--ink)">CSS Essentials</div>
+          <div class="text-[11px] uppercase tracking-wide mt-0.5" style="color:var(--muted)">Cisco Networking Academy</div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="flex justify-between items-center mb-4 text-xs" style="color:var(--muted)">
+            <span>📅 13 Dec 2025</span>
+            <span class="font-semibold text-[11px]" style="color:var(--accent)">Completed ✓</span>
+          </div>
+          <p class="text-xs font-light leading-relaxed mb-3" style="color:var(--muted)">Covers visual presentation of web pages — selectors, the box model, Flexbox, Grid, animations, and responsive design principles.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Box Model</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Flexbox</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Grid</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Animations</span>
+          </div>
+          <button onclick="openModal('css')" class="mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 rounded text-sm font-medium transition-all"
+                  style="border:1px solid var(--line);color:var(--ink)">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            View Certificate
+          </button>
+        </div>
+      </div>
+
+      <!-- JS -->
+      <div class="cert-card fade-in delay-2 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--c2)">
+        <div class="relative px-6 pt-10 pb-7 text-center" style="background:linear-gradient(135deg,var(--c1),var(--c3))">
+          <div class="absolute top-3 right-0 text-white text-[10px] font-semibold tracking-widest uppercase px-3 py-1 rounded-l" style="background:var(--accent)">Cisco</div>
+          <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl mb-3" style="border:2px solid var(--gold);background:var(--card)">⚡</div>
+          <div class="font-serif text-lg" style="color:var(--ink)">JavaScript Essentials 1</div>
+          <div class="text-[11px] uppercase tracking-wide mt-0.5" style="color:var(--muted)">Cisco Networking Academy</div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="flex justify-between items-center mb-4 text-xs" style="color:var(--muted)">
+            <span>📅 05 Dec 2025</span>
+            <span class="font-semibold text-[11px]" style="color:var(--accent)">Completed ✓</span>
+          </div>
+          <p class="text-xs font-light leading-relaxed mb-3" style="color:var(--muted)">Introduces JavaScript fundamentals — variables, data types, functions, loops, DOM manipulation, and event-driven programming.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Variables & Types</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Functions</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">DOM</span>
+            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full" style="background:var(--line);color:var(--ink)">Events</span>
+          </div>
+          <button onclick="openModal('js')" class="mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 rounded text-sm font-medium transition-all"
+                  style="border:1px solid var(--line);color:var(--ink)">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            View Certificate
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ CERTIFICATE MODAL ══ -->
+<div id="cert-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="absolute inset-0" onclick="closeModal()"></div>
+  <div class="relative rounded-lg w-full max-w-2xl shadow-2xl overflow-hidden z-10 mx-4 my-4 max-h-[90vh] overflow-y-auto" style="background:var(--card)">
+    <div class="flex items-start justify-between p-6" style="border-bottom:1px solid var(--line)">
+      <div>
+        <h2 id="modal-title" class="font-serif text-2xl" style="color:var(--ink)"></h2>
+        <p class="text-sm mt-0.5" id="modal-meta" style="color:var(--muted)"></p>
+      </div>
+      <div class="flex items-center gap-3 ml-4">
+        <span class="text-white text-[10px] font-semibold tracking-widest uppercase px-3 py-1 rounded" style="background:var(--accent)">Verified</span>
+        <button onclick="closeModal()" class="text-2xl leading-none transition-colors bg-transparent border-none cursor-pointer" style="color:var(--muted)" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="p-6 sm:p-8 flex items-center justify-center" style="background:linear-gradient(135deg,var(--c1),var(--c3))">
+      <div class="lb-cert-paper bg-white rounded w-full max-w-lg p-8 sm:p-10 text-center" style="border:1px solid #e0dbd2">
+        <div class="flex items-center justify-center gap-6 mb-7">
+          <div class="text-left">
+            <div style="font-size:1.1rem;font-weight:800;letter-spacing:0.04em;color:#00bceb;line-height:1;">cisco</div>
+            <div style="font-size:0.55rem;color:#5a5a5a;letter-spacing:0.12em;text-transform:uppercase;">NETWORKING ACADEMY</div>
+          </div>
+          <div style="width:1px;height:2rem;background:#e0dbd2"></div>
+          <div id="modal-cert-icon" class="w-10 h-10 rounded flex items-center justify-center text-xl font-bold text-white" style="background:#f0a500;">JS</div>
+        </div>
+        <p class="text-sm mb-2" style="color:#7a7670">This certificate is awarded to</p>
+        <div class="font-serif mb-3 leading-tight" style="font-size:2rem;color:#1a5ca8">Jay-r Hernane</div>
+        <p class="text-sm mb-1" style="color:#7a7670">for successfully completing</p>
+        <div id="modal-course" class="font-serif mb-3 leading-tight" style="font-size:1.5rem;color:#1a5ca8"></div>
+        <p class="text-sm mb-7" style="color:#7a7670">offered by Networking Academy<br>through the Cisco Networking Academy program.</p>
+        <hr style="border-color:#e0dbd2;margin-bottom:1.5rem">
+        <div class="flex justify-between items-end">
+          <div class="text-left">
+            <div class="font-serif italic text-xl mb-1" style="color:#0f0e0d">Lynn Bloomer</div>
+            <div class="text-xs font-semibold" style="color:#0f0e0d">Lynn Bloomer</div>
+            <div class="text-[11px]" style="color:#7a7670">Director, Cisco Networking Academy</div>
+          </div>
+          <div class="text-right">
+            <div id="modal-date" class="text-sm font-semibold" style="color:#0f0e0d"></div>
+            <div class="text-[11px]" style="color:#7a7670">Completion Date</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3 p-5" style="border-top:1px solid var(--line)">
+      <a id="modal-download" href="#" download class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium rounded transition-colors"
+         style="background:var(--ink);color:var(--c1)">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Download PDF
+      </a>
+      <button onclick="closeModal()" class="flex-1 py-2.5 bg-transparent text-sm font-medium rounded transition-colors cursor-pointer"
+              style="border:1px solid var(--line);color:var(--ink)">Close</button>
+    </div>
+  </div>
+</div>
+
+<hr style="border-color:var(--line)">
+
+<!-- ══════════ PROJECTS ══════════ -->
+<section id="projects" class="py-24 bg-c1">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-2" style="color:var(--accent)">
+      <span class="block w-6 h-px" style="background:var(--accent)"></span>Work
+    </div>
+    <h2 class="fade-in font-serif text-4xl lg:text-5xl tracking-tight mb-12" style="color:var(--ink)">Projects Showcase</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <div class="proj-card fade-in rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/Collaborative-Resume/jason.html" title="Resume Website Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">HTML · CSS</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Resume Website</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A collaborative web-based resume template presenting professional and educational history in a structured, accessible format.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/Collaborative-Resume/jason.html" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in delay-1 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/Student-Info/" title="Student Info Form Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">HTML · CSS · JS</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Student Info Form</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A web form designed to efficiently collect and organize student personal and academic information with clean input validation.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/Student-Info/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in delay-2 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/Calculator/" title="Calculator Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">JavaScript</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Calculator</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A fully functional, responsive calculator built with JavaScript handling arithmetic operations and clear input/output management.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/Calculator/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/Digital-Clock/" title="Digital Clock Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">JavaScript</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Digital Clock</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A real-time digital clock that dynamically updates using JavaScript's Date object and continuous interval timing.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/Digital-Clock/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in delay-1 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/StudentRegistrationForm-jQuery/" title="Student Registration Form Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">jQuery</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Student Registration Form</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A streamlined registration form using jQuery to enhance form submission, dynamic field management, and user interaction feedback.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/StudentRegistrationForm-jQuery/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in delay-2 rounded overflow-hidden flex flex-col" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://jayr012.github.io/Dynamic-Quiz/" title="Dynamic Quiz Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">JavaScript</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Dynamic Quiz App</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A comprehensive quiz application loading questions dynamically, tracking scores, and managing the multi-step flow from start to results.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://jayr012.github.io/Dynamic-Quiz/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in rounded overflow-hidden flex flex-col sm:col-span-2 lg:col-span-1" style="border:1px solid var(--line);background:var(--card)">
+        <div class="proj-preview">
+          <iframe src="https://registration-form-validator.gamer.gd/" title="Form Validator Preview" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="proj-preview-overlay"></div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <div class="text-[11px] font-semibold tracking-widest uppercase mb-1" style="color:var(--accent)">JS · PHP · MySQL</div>
+          <div class="font-serif text-lg mb-2" style="color:var(--ink)">Registration Form Validator</div>
+          <p class="text-xs font-light leading-relaxed flex-1 mb-4" style="color:var(--muted)">A validation tool using JavaScript and PHP with MySQL to enforce complex field rules — email format, password strength — before submission.</p>
+          <a class="inline-flex items-center gap-1 text-sm font-semibold transition-colors" href="https://registration-form-validator.gamer.gd/" target="_blank" style="color:var(--ink)">
+            View Project <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr style="border-color:var(--line)">
+
+<!-- ══════════ CONTACT ══════════ -->
+<section id="contact" class="py-24 bg-c2">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="fade-in inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-2" style="color:var(--accent)">
+      <span class="block w-6 h-px" style="background:var(--accent)"></span>Get in Touch
+    </div>
+    <h2 class="fade-in font-serif text-4xl lg:text-5xl tracking-tight mb-12" style="color:var(--ink)">Contact</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+      <div class="fade-in">
+        <p class="text-lg font-light max-w-sm mb-10" style="color:var(--muted)">Feel free to reach out via text or call for inquiries about my portfolio, collaborations, or opportunities.</p>
+        <div class="flex flex-col gap-6">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 flex-shrink-0 rounded flex items-center justify-center" style="border:1px solid var(--line)">
+              <svg style="color:var(--accent)" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 013 1.18 2 2 0 015 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">Mobile</div>
+              <div class="font-medium text-sm" style="color:var(--ink)">09285355323 · 09922858971</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 flex-shrink-0 rounded flex items-center justify-center" style="border:1px solid var(--line)">
+              <svg style="color:var(--accent)" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-widest mb-1" style="color:var(--muted)">Email</div>
+              <div class="text-sm">
+                <a href="mailto:jayrhernane111@gmail.com" class="font-medium block transition-colors" style="color:var(--ink)">jayrhernane111@gmail.com</a>
+                <a href="mailto:jayrhernane012@gmail.com" class="font-medium block transition-colors" style="color:var(--ink)">jayrhernane012@gmail.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-in delay-2 rounded p-7" style="border:1px solid var(--line);background:var(--c3)">
+        <h3 class="font-serif text-2xl mb-2" style="color:var(--ink)">Let's Connect</h3>
+        <p class="text-sm font-light mb-6" style="color:var(--muted)">Find me on social media or check out my work on GitHub.</p>
+        <div class="flex flex-col gap-3">
+          <a href="https://www.facebook.com/junuun.hernane" target="_blank" class="cta-link flex items-center justify-between px-4 py-3 rounded text-sm font-medium" style="background:var(--card)">
+            <div class="flex items-center gap-2.5">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+              Facebook
+            </div>
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="https://www.instagram.com/ig.jayrhernane?igsh=MWJlaW44cDh1cWFkNg==" target="_blank" class="cta-link flex items-center justify-between px-4 py-3 rounded text-sm font-medium" style="background:var(--card)">
+            <div class="flex items-center gap-2.5">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+              Instagram
+            </div>
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="mailto:jayrhernane012@gmail.com" class="cta-link flex items-center justify-between px-4 py-3 rounded text-sm font-medium" style="background:var(--card)">
+            <div class="flex items-center gap-2.5">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Send Email
+            </div>
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="px-6 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-sm" style="border-top:1px solid var(--line);color:var(--muted);background:var(--c1)">
+  <span>© 2025 Jay-r W. Hernane. All rights reserved.</span>
+  <span>Built with HTML · CSS · JavaScript</span>
+</footer>
+
+<script>
+// ── THEME ──
+const html = document.documentElement;
+const saved = localStorage.getItem('theme') || 'light';
+html.setAttribute('data-theme', saved);
+
+function applyTheme(next) {
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  // Update icon nav sun/moon
+  const sun = document.getElementById('icon-sun');
+  const moon = document.getElementById('icon-moon');
+  const label = document.getElementById('theme-label-icon');
+  if (next === 'dark') {
+    sun.style.display = 'none';
+    moon.style.display = '';
+    if (label) label.textContent = 'Light Mode';
+  } else {
+    sun.style.display = '';
+    moon.style.display = 'none';
+    if (label) label.textContent = 'Dark Mode';
+  }
+}
+applyTheme(saved);
+
+document.querySelectorAll('#theme-btn, #theme-btn-mobile').forEach(btn => {
+  btn.addEventListener('click', () => {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+});
+document.getElementById('theme-btn-icon').addEventListener('click', () => {
+  applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+
+// ── CUSTOM CURSOR ──
+const dot     = document.getElementById('cursor-dot');
+const outline = document.getElementById('cursor-outline');
+let mouseX = 0, mouseY = 0, glassX = 0, glassY = 0;
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top  = mouseY + 'px';
+});
+function animate() {
+  glassX += (mouseX - glassX) * 0.15;
+  glassY += (mouseY - glassY) * 0.15;
+  outline.style.left = glassX + 'px';
+  outline.style.top  = glassY + 'px';
+  requestAnimationFrame(animate);
+}
+animate();
+const hoverTargets = 'a, button, [onclick], .cert-card, .proj-card, .theme-toggle, label';
+document.querySelectorAll(hoverTargets).forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+document.addEventListener('mouseleave', () => { dot.style.opacity='0'; outline.style.opacity='0'; });
+document.addEventListener('mouseenter', () => { dot.style.opacity='1'; outline.style.opacity='1'; });
+
+// ── MOBILE ICON NAV ──
+const iconNav   = document.getElementById('icon-nav');
+const scrim     = document.getElementById('icon-nav-scrim');
+const hamburger = document.getElementById('hamburger');
+let navOpen = false;
+
+function openIconNav() {
+  navOpen = true;
+  iconNav.classList.add('open');
+  scrim.classList.add('open');
+  // Animate hamburger → X
+  const bars = hamburger.querySelectorAll('span');
+  bars[0].style.transform = 'translateY(8px) rotate(45deg)';
+  bars[1].style.opacity   = '0';
+  bars[2].style.transform = 'translateY(-8px) rotate(-45deg)';
+}
+function closeIconNav() {
+  navOpen = false;
+  iconNav.classList.remove('open');
+  scrim.classList.remove('open');
+  const bars = hamburger.querySelectorAll('span');
+  bars[0].style.transform = '';
+  bars[1].style.opacity   = '';
+  bars[2].style.transform = '';
+}
+
+hamburger.addEventListener('click', () => navOpen ? closeIconNav() : openIconNav());
+scrim.addEventListener('click', closeIconNav);
+
+// Close nav when any icon nav link is tapped
+iconNav.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    setTimeout(closeIconNav, 120);
+  });
+});
+
+// ── CERTIFICATE DATA ──
+const certs = {
+  html: {
+    title: 'HTML Essentials', meta: 'Cisco Networking Academy · 13 Dec 2025',
+    course: 'HTML Essentials', date: '13 Dec 2025', icon: '🌐', iconBg: '#2d5016',
+    pdf: './certificates/HTML_Essentials_certificate_jayrhernane012-gmail-com_011c34ba-ac39-44e8-aff4-4d9d490e4afd.pdf',
+    filename: 'Jayr_Hernane_HTML_Essentials_Cisco.pdf'
+  },
+  css: {
+    title: 'CSS Essentials', meta: 'Cisco Networking Academy · 13 Dec 2025',
+    course: 'CSS Essentials', date: '13 Dec 2025', icon: '🎨', iconBg: '#1a5ca8',
+    pdf: './certificates/CSS_Essentials_certificate_jayrhernane012-gmail-com_99fdc7ac-11dc-448a-ae40-a96f1ac505e1.pdf',
+    filename: 'Jayr_Hernane_CSS_Essentials_Cisco.pdf'
+  },
+  js: {
+    title: 'JavaScript Essentials 1', meta: 'Cisco Networking Academy · 05 Dec 2025',
+    course: 'JavaScript Essentials 1', date: '05 Dec 2025', icon: '⚡', iconBg: '#f0a500',
+    pdf: './certificates/JavaScript_Essentials_1_certificate_jayrhernane012-gmail-com_7387bc47-7196-4afb-bab2-391943abcbb2.pdf',
+    filename: 'Jayr_Hernane_JS_Essentials_1_Cisco.pdf'
+  }
+};
+
+function openModal(id) {
+  const c = certs[id];
+  document.getElementById('modal-title').textContent = c.title;
+  document.getElementById('modal-meta').textContent = c.meta;
+  document.getElementById('modal-course').textContent = c.course;
+  document.getElementById('modal-date').textContent = c.date;
+  const icon = document.getElementById('modal-cert-icon');
+  icon.textContent = c.icon;
+  icon.style.background = c.iconBg;
+  document.getElementById('modal-download').href = c.pdf;
+  document.getElementById('modal-download').download = c.filename;
+  document.getElementById('cert-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('cert-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── SCROLL FADE ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ── NAV HIGHLIGHT ──
+const navLinks = document.querySelectorAll('.nav-link');
+const iconNavBtns = document.querySelectorAll('.icon-nav-btn[href]');
+const sections = document.querySelectorAll('section[id]');
+function updateNav() {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 90) cur = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  iconNavBtns.forEach(a => a.classList.toggle('active-section', a.getAttribute('href') === '#' + cur));
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+updateNav();
+</script>
+</body>
+</html>
